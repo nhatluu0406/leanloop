@@ -175,6 +175,49 @@ class LifecycleTests(unittest.TestCase):
             final = json.loads(settings.read_text())
             self.assertEqual(final["statusLine"]["command"], "custom-status")
 
+    def test_upgrade_anchors_relative_hook_commands_and_preserves_user_hooks(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            target = self.init_target(base)
+            old_source = base / "old-source"
+            shutil.copytree(ROOT, old_source, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+            installer = old_source / "scripts/leanloop/install.py"
+            text = installer.read_text(encoding="utf-8")
+            anchored = "return f'{python_command} \"${{CLAUDE_PROJECT_DIR}}/{hook_prefix}/{name}\"'"
+            self.assertIn(anchored, text)
+            installer.write_text(text.replace(anchored, "return f'{python_command} {hook_prefix}/{name}'"), encoding="utf-8")
+
+            self.assertEqual(run_install(target, "--tiers", "0", source=old_source).returncode, 0)
+            settings = target / ".claude/settings.json"
+            data = json.loads(settings.read_text(encoding="utf-8"))
+            data["hooks"]["PreCompact"].append({"matcher": "", "hooks": [{"type": "command", "command": "user-precompact"}]})
+            settings.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+            cp = run_install(target, "--upgrade")
+            self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+            commands = [h["command"] for entries in json.loads(settings.read_text(encoding="utf-8"))["hooks"].values()
+                        for entry in entries for h in entry["hooks"]]
+            leanloop = [c for c in commands if c != "user-precompact"]
+            self.assertEqual(len(leanloop), 3)
+            for command in leanloop:
+                self.assertIn('"${CLAUDE_PROJECT_DIR}/.leanloop/kit/.claude/hooks/', command)
+            self.assertIn("user-precompact", commands)
+            manifest = json.loads((target / ".leanloop/install.json").read_text(encoding="utf-8"))
+            self.assertEqual(sorted(manifest["claude"]["hook_commands"]), sorted(leanloop))
+
+            first = settings.read_bytes(), (target / ".leanloop/install.json").read_bytes()
+            cp = run_install(target, "--upgrade")
+            self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+            second = settings.read_bytes(), (target / ".leanloop/install.json").read_bytes()
+            self.assertEqual(first[0], second[0])
+            self.assertEqual(json.loads(first[1])["claude"], json.loads(second[1])["claude"])
+            self.assertEqual(json.loads(first[1])["managed_files"], json.loads(second[1])["managed_files"])
+
+            cp = run_install(target, "--uninstall")
+            self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+            final = json.loads(settings.read_text(encoding="utf-8"))
+            self.assertEqual(final, {"hooks": {"PreCompact": [{"matcher": "", "hooks": [{"type": "command", "command": "user-precompact"}]}]}})
+
 
 if __name__ == "__main__":
     unittest.main()
