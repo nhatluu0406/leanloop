@@ -1,0 +1,14 @@
+# Installed projects track SHA-256 over the managed files with LF endings.
+# Keep source bytes identical on Windows checkouts with core.autocrlf=true.
+/.claude/hooks/** text=auto eol=lf
+/.claude/agents/** text=auto eol=lf
+/.cursor/rules/leanloop.mdc text eol=lf
+/.agents/skills/** text=auto eol=lf
+/scripts/** text=auto eol=lf
+/templates/** text=auto eol=lf
+/PLAYBOOK.md text eol=lf
+/ADOPT.md text eol=lf
+/TOOLS.md text eol=lf
+/TOOLS.lock text eol=lf
+/skills.json text eol=lf
+/VERSION text eol=lf
