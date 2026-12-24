@@ -2,6 +2,8 @@
 # Keep source bytes identical on Windows checkouts with core.autocrlf=true.
 /.claude/hooks/** text=auto eol=lf
 /.claude/agents/** text=auto eol=lf
+/.claude/skills/** text=auto eol=lf
+/.cursor/skills/** text=auto eol=lf
 /.cursor/rules/leanloop.mdc text eol=lf
 /.agents/skills/** text=auto eol=lf
 /scripts/** text=auto eol=lf
