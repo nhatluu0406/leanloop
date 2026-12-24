@@ -197,6 +197,8 @@ class LifecycleTests(unittest.TestCase):
             self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
             commands = [h["command"] for entries in json.loads(settings.read_text(encoding="utf-8"))["hooks"].values()
                         for entry in entries for h in entry["hooks"]]
+            status = json.loads(settings.read_text(encoding="utf-8"))["statusLine"]["command"]
+            self.assertIn('"${CLAUDE_PROJECT_DIR}/.leanloop/kit/.claude/hooks/statusline.py"', status)
             leanloop = [c for c in commands if c != "user-precompact"]
             self.assertEqual(len(leanloop), 3)
             for command in leanloop:

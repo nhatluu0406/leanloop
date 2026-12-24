@@ -8,7 +8,7 @@ All notable LeanLoop changes are documented here. LeanLoop follows Semantic Vers
 
 - The PreCompact hook prints its keep/drop guidance as plain stdout instead of `hookSpecificOutput`, which Claude Code rejects for that event. It always exits 0 and drops only the checkpoint pointer when the checkpoint cannot be written.
 - PreCompact and SessionStart resolve the LeanLoop checkout or linked worktree from a nested working directory, falling back to the checkout that holds the hooks, so state no longer lands under the nested folder.
-- Installed hook commands are anchored at `"${CLAUDE_PROJECT_DIR}"`. An upgrade replaces the previously recorded relative commands and preserves unrelated user hooks. The status line command is unchanged.
+- Installed hook commands are anchored at `"${CLAUDE_PROJECT_DIR}"`. An upgrade replaces the previously recorded relative commands and preserves unrelated user hooks. The status line also uses the project root and displays the active task from nested directories.
 
 ## [1.0.0-rc.1] - 2026-08-08
 

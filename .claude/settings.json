@@ -36,6 +36,6 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "python .claude/hooks/statusline.py"
+    "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/statusline.py\""
   }
 }

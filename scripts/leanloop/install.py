@@ -269,7 +269,7 @@ def merge_claude_settings(
             entries.append({"matcher": matcher, "hooks": [{"type": "command", "command": command}]})
         installed_commands.append(command)
 
-    desired_status = f"{python_command} .leanloop/kit/.claude/hooks/statusline.py"
+    desired_status = f'{python_command} "${{CLAUDE_PROJECT_DIR}}/.leanloop/kit/.claude/hooks/statusline.py"'
     previous_status = previous_meta.get("status_line_command")
     previous_installed = bool(previous_meta.get("status_line_installed"))
     current_status = data.get("statusLine")

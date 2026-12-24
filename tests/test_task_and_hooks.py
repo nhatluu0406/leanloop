@@ -49,6 +49,19 @@ def run_hook(project_hooks: Path, name: str, payload: str, cwd: Path) -> subproc
     )
 
 
+class StatusLineTests(unittest.TestCase):
+    def test_nested_cwd_reads_the_checkout_task(self):
+        with tempfile.TemporaryDirectory() as td:
+            project = make_installed_project(Path(td))
+            nested = project / "state/reports"
+            nested.mkdir(parents=True)
+            (project / "state/CURRENT_TASK").write_text("review-ci", encoding="utf-8")
+            result = run_hook(project / ".leanloop/kit/.claude/hooks", "statusline.py",
+                              json.dumps({"cwd": str(nested)}), nested)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("task review-ci", result.stdout)
+
+
 class PreCompactOutputTests(unittest.TestCase):
     def test_plain_stdout_from_nested_cwd_in_path_with_spaces(self):
         with tempfile.TemporaryDirectory() as td:
